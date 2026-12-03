@@ -1139,6 +1139,16 @@ body.dark #loginToggle {
 #cloudStatus {
     display: none !important;
 }
+
+.order-panel {flex:0 0 100%; width:100%; min-width:0; box-sizing:border-box; margin:12px 0;}
+.order-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px;}
+.order-tile {min-width:0;padding:6px;border:1px solid #B6A5FF60;border-radius:12px;text-align:center;cursor:grab;}
+.order-tile img {width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;display:block;}
+.order-tile small {display:block;margin:6px 0;font-size:11px;}
+.order-tile button {font:inherit;min-width:32px;min-height:32px;margin:2px;border:0;border-radius:8px;background:#D5D5FA;color:#171719;cursor:pointer;}
+.order-tile button:disabled {opacity:.3;cursor:default;}
+.dark .order-tile {background:#252635;}
+#editDialog {max-height:85dvh;overflow:auto;box-sizing:border-box;}
 </style>
 <script type="module">
     import { pipeline } from
@@ -1263,7 +1273,8 @@ body.dark #loginToggle {
 
     <input type="file" id="photoInput"
            accept="image/*" multiple>
-           <button id="uploadButton" disabled>게시물 등록</button>
+           <div id="uploadOrder" class="order-panel" hidden></div>
+<button id="uploadButton" disabled>게시물 등록</button>
 
 </div>
 <input type="search" id="locationSearch"
@@ -1315,7 +1326,8 @@ body.dark #loginToggle {
     <input type="url" id="editReview"
            placeholder="https://naver.me/...">
 
-    <div class="edit-actions">
+    <div id="editOrder" class="order-panel" hidden></div>
+<div class="edit-actions">
         <button id="cancelEdit">취소</button>
         <button id="saveEdit">저장</button>
     </div>
@@ -1342,7 +1354,7 @@ body.dark #loginToggle {
     const say = message => status.textContent = message;
     function fail(error) { console.error(error); say("오류: " + (error.message || error)); }
     function requireAdmin() { if (!admin || !cloud) throw new Error("관리자 로그인이 필요합니다."); }
-    function setBusy(value) { busy=value; document.getElementById("migrateButton").disabled=value; document.getElementById("logoutButton").disabled=value; uploadButton.disabled=value || !admin || !photoInput.files.length; }
+    function setBusy(value) { busy=value; document.getElementById("migrateButton").disabled=value; document.getElementById("logoutButton").disabled=value; photoInput.disabled=value; uploadButton.disabled=value || !admin || analyzing || !selectedFiles.length; }
     async function uploadPost(post, id=crypto.randomUUID()) {
         requireAdmin();
         const {data: existing,error: lookupError}=await cloud.from("posts").select("id").eq("id",id).maybeSingle();
@@ -1381,12 +1393,48 @@ body.dark #loginToggle {
 
 const uploadButton = document.getElementById("uploadButton");
 const aiStatus = document.getElementById("aiStatus");
+let selectedFiles = [], editFiles = [], selectionVersion = 0, analyzing = false;
+function renderOrder(id, items) {
+    const panel = document.getElementById(id);
+    (panel.previewUrls || []).forEach(url => URL.revokeObjectURL(url));
+    panel.previewUrls = [];
+    panel.replaceChildren(); panel.hidden = !items.length;
+    if (!items.length) return;
+    const heading = document.createElement('p');
+    heading.textContent = '사진 순서 · 첫 번째 사진이 대표 사진';
+    panel.append(heading);
+    const grid = document.createElement('div'); grid.className = 'order-grid';
+    let dragged = -1;
+    function move(from,to) {
+        if (busy || !admin || from < 0 || to < 0 || to >= items.length || from === to) return;
+        items.splice(to,0,items.splice(from,1)[0]); renderOrder(id,items);
+    }
+    items.forEach((file,i) => {
+        const tile = document.createElement('div'); tile.className='order-tile'; tile.draggable=true;
+        const img=document.createElement('img'); img.draggable=false; img.alt='사진 '+(i+1);
+        if(typeof file==='string') img.src=file; else {img.src=URL.createObjectURL(file);panel.previewUrls.push(img.src);}
+        const label=document.createElement('small');label.textContent=i===0?'1 · 대표 사진':String(i+1);
+        tile.append(img,label);
+        for(const step of [-1,1]) {
+            const btn=document.createElement('button');btn.type='button';btn.textContent=step<0?'‹':'›';
+            btn.setAttribute('aria-label',step<0?'앞으로 이동':'뒤로 이동');btn.disabled=i+step<0||i+step>=items.length;
+            btn.onclick=()=>move(i,i+step);tile.append(btn);
+        }
+        tile.ondragstart=e=>{dragged=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';};
+        tile.ondragover=e=>{e.preventDefault();};
+        tile.ondrop=e=>{e.preventDefault();move(dragged,i);dragged=-1;};
+        tile.ondragend=()=>{dragged=-1;};grid.append(tile);
+    });panel.append(grid);
+}
 
 photoInput.addEventListener("change", async function() {
 
+    const version = ++selectionVersion;
+    selectedFiles = Array.from(photoInput.files);
+    renderOrder('uploadOrder',selectedFiles);
+    analyzing = !!selectedFiles.length;
     uploadButton.disabled = true;
-
-    if (photoInput.files.length === 0) return;
+    if (!selectedFiles.length) {aiStatus.textContent="✦ AI 사진 자동 분류";return;}
 
     aiStatus.textContent = "✦ AI 사진 분석 중...";
 
@@ -1395,6 +1443,7 @@ photoInput.addEventListener("change", async function() {
             photoInput.files[0]
         );
 
+        if(version !== selectionVersion) return;
         const names = {
             landscape: "풍경",
             food: "맛집",
@@ -1408,22 +1457,24 @@ photoInput.addEventListener("change", async function() {
             "✦ AI 추천 카테고리: " + names[category];
 
     } catch (error) {
+        if(version !== selectionVersion) return;
         aiStatus.textContent =
             "AI 분석 실패 · 카테고리를 직접 선택해 주세요.";
 
         console.error(error);
     }
 
-    uploadButton.disabled = busy || !admin || photoInput.files.length === 0;
+    analyzing=false;
+    uploadButton.disabled = busy || !admin || !selectedFiles.length;
 });
 
     // 클라우드 저장
     uploadButton.addEventListener("click", async function() {
-        if(busy || !admin || !photoInput.files.length) return;
+        if(busy || !admin || analyzing || !selectedFiles.length) return;
         setBusy(true); say("사진 업로드 중...");
         try {
-            await uploadPost({photos:Array.from(photoInput.files),date:new Date(),category:document.getElementById("photoCategory").value,title:document.getElementById("photoTitle").value,location:document.getElementById("photoLocation").value.trim(),review:document.getElementById("reviewUrl").value}, globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==="x"?r:(r&3)|8).toString(16);}));
-            photoInput.value=""; aiStatus.textContent="✦ AI 사진 자동 분류";
+            await uploadPost({photos:[...selectedFiles],date:new Date(),category:document.getElementById("photoCategory").value,title:document.getElementById("photoTitle").value,location:document.getElementById("photoLocation").value.trim(),review:document.getElementById("reviewUrl").value}, globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==="x"?r:(r&3)|8).toString(16);}));
+            photoInput.value=""; selectedFiles=[]; renderOrder("uploadOrder",selectedFiles); aiStatus.textContent="✦ AI 사진 자동 분류";
             await loadPhotos();
         } catch(error) { fail(error); } finally { setBusy(false); }
     });
@@ -1748,7 +1799,12 @@ let editingPhoto = null;
 
 function openEdit(photo) {
 
+    if(!admin || busy)return;
     editingPhoto = photo;
+    editFiles = [...photo.photos];
+    const cover = photo.coverIndex || 0;
+    if(cover>0 && cover<editFiles.length) editFiles.unshift(editFiles.splice(cover,1)[0]);
+    renderOrder('editOrder',editFiles);
 
     document.getElementById("editCategory").value =
         photo.category || "etc";
@@ -1773,7 +1829,7 @@ document.getElementById("saveEdit").addEventListener("click", async function() {
     if(!editingPhoto || !admin || busy)return;
     setBusy(true);
     try {
-        const {error}=await cloud.from("posts").update({category:document.getElementById("editCategory").value,title:document.getElementById("editTitle").value,location:document.getElementById("editLocation").value.trim(),review:document.getElementById("editReview").value.trim()}).eq("id",editingPhoto.id);
+        const {error}=await cloud.from("posts").update({photos:[...editFiles],cover_index:0,category:document.getElementById("editCategory").value,title:document.getElementById("editTitle").value,location:document.getElementById("editLocation").value.trim(),review:document.getElementById("editReview").value.trim()}).eq("id",editingPhoto.id);
         if(error)throw error;
         editDialog.close(); editingPhoto=null; await loadPhotos();
     }catch(error){fail(error);alert(error.message);}finally{setBusy(false);}
