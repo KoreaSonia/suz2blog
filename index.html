@@ -1146,6 +1146,23 @@ body.dark > h1 { position: relative; z-index: 2; margin: 0; padding: 44px 20px 0
 #rankingNotice button { font: inherit; cursor: pointer; }
 @media (max-width: 600px) { body.dark > h1 { padding-top: 30px; } .night-scene { height: 430px; margin-top: -14px; } .gallery { padding: 0 15px; } }
 @media (prefers-reduced-motion: reduce) { .shooting-star { animation: none; } .building-link.is-activated .landmark { animation: none; } .window-lights { transition: none; } }
+
+/* Clean, slim title lettering. */
+body.dark > h1.webtoon-title {
+    font-family: "SUIT", sans-serif;
+    font-weight: 400;
+    font-size: clamp(29px, 3.5vw, 48px);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    color: #fff;
+    transform: scaleY(1.08);
+    transform-origin: center top;
+    white-space: nowrap;
+}
+body.dark h1.webtoon-title .molang { font-weight: inherit; }
+@media (max-width: 600px) {
+    body.dark > h1.webtoon-title { font-size: clamp(25px, 6.1vw, 35px); }
+}
 </style>
 <script type="module">
     import { pipeline } from
@@ -1188,7 +1205,7 @@ body.dark > h1 { position: relative; z-index: 2; margin: 0; padding: 44px 20px 0
 </head>
 <body class="dark">
     
-    <h1 id="top">숮2의 <span class="molang">몰랑한</span> 블로그</h1>
+    <h1 id="top" class="webtoon-title">숮2의 <span class="molang">몰랑한</span> 블로그</h1>
     <section class="night-scene" aria-label="한강 야경">
         <svg class="city-art" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="false" focusable="false">
             <defs>
