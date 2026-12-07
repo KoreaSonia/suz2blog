@@ -1341,7 +1341,6 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
                 <path d="M3 467h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22" fill="none" stroke="#8cb8d1" stroke-width="3" opacity=".48"/>
                 <path d="M2 474h234" fill="none" stroke="#315d7c" stroke-width="1.5"/>
                 <g id="trainLightRight" opacity="0" stroke="none"><path d="M238 468 285 463 285 477Z" fill="#b8d8ea" opacity=".07"/><circle cx="238" cy="469" r="1.5" fill="#c8e7f4" opacity=".7"/></g>
-                <g id="trainLightLeft" opacity="0" stroke="none"><path d="M0 468 L-47 463 L-47 477 Z" fill="#b8d8ea" opacity=".07"/><circle cx="0" cy="469" r="1.5" fill="#c8e7f4" opacity=".7"/></g>
             </g>
             <g fill="none" stroke="#648dab" stroke-linecap="round" opacity=".14"><path d="M39 556q140 7 280 1m159 16q168-8 306 0m258-14q175 5 326-2M220 608q180-6 338 2m370 12q220-4 387 1" stroke-width="2"/><path d="M322 535q95 2 190 0m628 12q80 1 146-1" stroke-width="4"/></g>
         </svg>
@@ -2448,7 +2447,6 @@ galleryObserver.observe(document.getElementById("photoGrid"), {
 (() => {
     const train = document.getElementById("riverTrain");
     const rightLight = document.getElementById("trainLightRight");
-    const leftLight = document.getElementById("trainLightLeft");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer = 0;
     let frame = 0;
@@ -2470,16 +2468,14 @@ galleryObserver.observe(document.getElementById("photoGrid"), {
 
     function runTrain() {
         if (document.hidden || reducedMotion.matches) return;
-        const fromLeft = Math.random() < 0.5;
-        rightLight.style.opacity = fromLeft ? "1" : "0";
-        leftLight.style.opacity = fromLeft ? "0" : "1";
+        rightLight.style.opacity = "1";
         const started = performance.now();
         const duration = 26000;
         train.style.opacity = ".78";
 
         function move(now) {
             const progress = Math.min(1, (now - started) / duration);
-            const x = fromLeft ? -260 + 1890 * progress : 1630 - 1890 * progress;
+            const x = -260 + 1890 * progress;
             const bridgePosition = Math.max(0, Math.min(1, (x + 119) / 1600));
             const y = -30 * bridgePosition * (1 - bridgePosition);
             train.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
