@@ -105,6 +105,8 @@ nav a:hover {
     z-index: 1000;
     backdrop-filter: blur(10px);
     cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 #largePhoto {
@@ -112,6 +114,9 @@ nav a:hover {
     max-height: 90vh;
     border-radius: 16px;
     object-fit: contain;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
 }
 
 #photoGrid img {
@@ -128,11 +133,12 @@ nav a:hover {
     font-size: 24px;
     cursor: pointer;
     transition: 0.2s;
+    z-index: 2;
+    -webkit-tap-highlight-color: transparent;
 }
 
 #lightbox button:hover {
     background-color: rgba(255, 255, 255, 0.3);
-    transform: scale(1.1);
 }
 
 #closePhoto {
@@ -142,11 +148,16 @@ nav a:hover {
 
 #prevPhoto {
     left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 #nextPhoto {
     right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
 }
+#lightbox #prevPhoto, #lightbox #nextPhoto { transition: background-color .2s; }
 
 #photoCount {
     position: absolute;
@@ -286,6 +297,15 @@ nav a:hover {
 }
 .photo-item {
     position: relative;
+}
+.card-media { position: relative; }
+.card-media img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.card-photo-arrow { display: none; }
+@media (max-width: 700px) and (pointer: coarse) {
+    .card-photo-arrow { display: grid; place-items: center; position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 34px; height: 42px; padding: 0; border: 1px solid #ffffff77; border-radius: 10px; background: #111923bb; color: white; font-size: 25px; line-height: 1; cursor: pointer; touch-action: manipulation; }
+    .card-photo-arrow.prev { left: 6px; }
+    .card-photo-arrow.next { right: 6px; }
+    .card-media img { touch-action: pan-y; }
 }
 
 .delete-photo {
@@ -788,11 +808,11 @@ body.dark {
     background-color: #BAFF00;
 }
 
-/* All five filters share one blue; the selected label turns white. */
+/* Match the category colors used on each post. */
 .dark .category-filter button {
-    color: #5c9ffe;
-    background: #14243b;
-    border: 1px solid #5c9ffe77;
+    color: var(--filter-color);
+    background: var(--filter-background);
+    border: 1px solid var(--filter-border);
     box-shadow: none;
     text-shadow: none;
     filter: none;
@@ -800,22 +820,27 @@ body.dark {
 }
 .dark .category-filter button:hover,
 .dark .category-filter button:focus-visible {
-    color: #5c9ffe;
-    background: #14243b;
-    border-color: #5c9ffeb8;
-    box-shadow: 0 0 7px #5c9ffe55;
+    color: var(--filter-color);
+    background: var(--filter-background);
+    border-color: var(--filter-color);
+    box-shadow: 0 0 7px var(--filter-glow);
     filter: none;
 }
 .dark .category-filter button.active,
 .dark .category-filter button.active:hover,
 .dark .category-filter button.active:focus-visible {
-    color: #fff;
-    background: #14243b;
-    border-color: #fff;
-    box-shadow: 0 0 8px #ffffff65;
+    color: var(--filter-color);
+    background: var(--filter-background);
+    border-color: var(--filter-color);
+    box-shadow: 0 0 8px var(--filter-glow), inset 0 0 0 1px var(--filter-color);
     text-shadow: none;
     filter: none;
 }
+.dark .category-filter button:nth-child(1) { --filter-color: #fff; --filter-background: #252635; --filter-border: #ffffff77; --filter-glow: #ffffff65; }
+.dark .category-filter button:nth-child(2) { --filter-color: #B4C9F5; --filter-background: #1C2736; --filter-border: #B4C9F577; --filter-glow: #B4C9F560; }
+.dark .category-filter button:nth-child(3) { --filter-color: #C6B5F8; --filter-background: #292339; --filter-border: #C6B5F877; --filter-glow: #C6B5F860; }
+.dark .category-filter button:nth-child(4) { --filter-color: #D9B4DF; --filter-background: #302538; --filter-border: #D9B4DF77; --filter-glow: #D9B4DF60; }
+.dark .category-filter button:nth-child(5) { --filter-color: #C9EF9E; --filter-background: #202D28; --filter-border: #C9EF9E77; --filter-glow: #C9EF9E60; }
 .dark .gallery-header h2 { color: #fff; }
 
 /* 게시물 정보 */
@@ -863,11 +888,11 @@ body.dark::before {
 
 /* 빛 입자 */
 #ambientParticles {
-    position: fixed;
+    position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: -1;
+    z-index: 0;
     opacity: 0;
     transition: opacity 0.8s;
 }
@@ -1128,8 +1153,8 @@ body.dark #loginToggle {
 body.dark { margin: 0; background-color: #101119; }
 body.dark > h1 { position: relative; z-index: 2; margin: 0; padding: 44px 20px 0; font-size: clamp(27px, 3.5vw, 48px); }
 .night-scene { position: relative; height: clamp(440px, 58vw, 700px); margin-top: -18px; overflow: hidden; isolation: isolate; }
-.night-scene::after { content: ""; position: absolute; inset: auto 0 0; height: 68px; background: linear-gradient(transparent, #101119 82%); pointer-events: none; z-index: 1; }
-.city-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night-scene::after { content: ""; position: absolute; inset: auto 0 0; height: clamp(92px, 14vw, 145px); background: linear-gradient(to bottom, transparent 0%, #10111922 35%, #101119bb 73%, #101119 100%); pointer-events: none; z-index: 3; }
+.city-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
 .building-link { cursor: pointer; outline: none; }
 .building-link .landmark { transition: filter .2s ease; transform-box: fill-box; transform-origin: center bottom; }
 .building-link:hover .landmark, .building-link:focus-visible .landmark { filter: brightness(1.2); }
@@ -1144,13 +1169,27 @@ body.dark > h1 { position: relative; z-index: 2; margin: 0; padding: 44px 20px 0
 .roof-light-warm { filter: drop-shadow(0 0 4px #eed99d) drop-shadow(0 0 7px #eed99d55); }
 .roof-light-cool { filter: drop-shadow(0 0 4px #85d6ff) drop-shadow(0 0 7px #85d6ff55); }
 @keyframes buildingTap { 0% { transform: translateY(0) scale(1); filter: brightness(1); } 45% { transform: translateY(-13px) scale(1.025); filter: brightness(1.65); } 100% { transform: translateY(0) scale(1); filter: brightness(1); } }
-.shooting-star { position: absolute; z-index: 1; left: 68%; top: 15%; width: 100px; height: 2px; border-radius: 100%; background: linear-gradient(90deg, transparent, #c9f1ff); box-shadow: 0 0 8px #a8dfff8f; opacity: 0; transform: rotate(-30deg) translateX(0); animation: shootingStar 44s linear infinite; pointer-events: none; }
+.shooting-star { position: absolute; z-index: 2; left: 68%; top: 15%; width: 100px; height: 2px; border-radius: 100%; background: linear-gradient(90deg, transparent, #c9f1ff); box-shadow: 0 0 8px #a8dfff8f; opacity: 0; transform: rotate(-30deg) translateX(0); animation: shootingStar 44s linear infinite; pointer-events: none; }
 @keyframes shootingStar { 0%, 3% { opacity: 0; transform: rotate(-30deg) translateX(0); } 3.2% { opacity: .85; } 4.6% { opacity: 0; transform: rotate(-30deg) translateX(-390px); } 100% { opacity: 0; } }
-.gallery { position: relative; max-width: 1200px; margin: 0 auto 50px; padding: 0 28px; }
-#rankingNotice { border: 1px solid #4c6e86; border-radius: 16px; padding: 26px; background: #1b2332; color: #fff; font: inherit; }
+.gallery { position: relative; isolation: isolate; max-width: 1200px; margin: 0 auto 50px; padding: 0 28px; }
+.gallery::before { content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 340px; transform: translateX(-50%); background: linear-gradient(to bottom, #101119 0%, #101119f0 25%, #10111900 100%); pointer-events: none; }
+.gallery-stars { position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: var(--gallery-star-height, 220px); transform: translateX(-50%); overflow: hidden; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, black 12%, black 72%, transparent); }
+#rankingNotice { width: min(680px, calc(100vw - 32px)); max-height: min(82vh, 780px); overflow: auto; box-sizing: border-box; border: 1px solid #4c6e86; border-radius: 16px; padding: 24px; background: #1b2332; color: #fff; font: inherit; text-align: left; }
 #rankingNotice[open] { display: block; }
 #rankingNotice::backdrop { background: #050711aa; }
 #rankingNotice button { font: inherit; cursor: pointer; }
+#rankingList { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 9px; }
+.ranking-item { width: 100%; display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: 9px; border: 1px solid #6a87a344; border-radius: 12px; background: #25384a55; color: #fff; text-align: left; }
+.ranking-item:hover, .ranking-item:focus-visible { border-color: #9bc9ff; background: #2b4966; }
+.ranking-position { flex: 0 0 36px; color: #a7cfff; font-weight: 700; text-align: center; }
+.ranking-cover { width: 48px; height: 48px; object-fit: cover; border-radius: 7px; background: #233348; }
+.ranking-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#rankAdmin { margin: 18px 0; padding-top: 15px; border-top: 1px solid #6a87a355; }
+#rankSlots { display: grid; gap: 8px; margin: 12px 0; }
+.rank-slot { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 8px; }
+.rank-slot select { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; border: 1px solid #7d9cb7; border-radius: 8px; background: #172738; color: #fff; font: inherit; }
+#rankStatus { color: #c3d7ed; font-size: 13px; }
+#saveRanking, #openRankingAdmin { padding: 9px 14px; border: 1px solid #86b8ee; border-radius: 9px; background: #24517a; color: #fff; }
 @media (max-width: 600px) { body.dark > h1 { padding-top: 30px; } .night-scene { height: 430px; margin-top: -14px; } .gallery { padding: 0 15px; } }
 @media (prefers-reduced-motion: reduce) { .shooting-star { animation: none; } .building-link.is-activated .landmark { animation: none; } .window-lights { transition: none; } }
 
@@ -1241,7 +1280,7 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
                 </g>
                 </g>
             </a>
-            <a id="rankingHotspot" class="building-link" href="#rankingNotice" aria-label="롯데타워 건물: 랭킹 안내 열기" tabindex="0">
+            <a id="rankingHotspot" class="building-link" href="#rankingNotice" aria-label="롯데타워 건물: 랭킹 열기" tabindex="0">
                 <g transform="translate(-194 0)">
                 <g class="landmark lotte-landmark">
                     <path d="M1098 483 C1103 400 1110 330 1121 260 C1126 228 1128 190 1131 160 L1134 102 Q1135 96 1140 96 H1149 L1154 122 L1159 96 H1168 Q1173 96 1174 102 L1177 160 C1180 190 1182 228 1187 260 C1198 330 1205 400 1210 483Z" fill="url(#tower-blue)"/>
@@ -1293,6 +1332,7 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
 
 <button id="logoutButton" hidden>로그아웃</button>
 <button id="migrateButton" hidden>기존 게시물 가져오기</button>
+<button id="openRankingAdmin" type="button" hidden>랭킹 편집</button>
 <button id="refreshButton">새로고침</button>
 <span id="cloudStatus" role="status">연결 중...</span>
 </div>
@@ -1382,7 +1422,15 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
 </dialog>
 <dialog id="rankingNotice" aria-labelledby="rankingTitle">
     <h2 id="rankingTitle">랭킹</h2>
-    <p>랭킹 데이터와 순위 기능은 아직 정해지지 않았습니다.</p>
+    <p id="rankingEmpty">등록된 랭킹이 없습니다.</p>
+    <ol id="rankingList"></ol>
+    <section id="rankAdmin" hidden>
+        <h3>게시물 순위 편집</h3>
+        <p>1위부터 순서대로 최대 10개를 선택하세요.</p>
+        <div id="rankSlots"></div>
+        <button type="button" id="saveRanking">순위 저장</button>
+        <p id="rankStatus" role="status"></p>
+    </section>
     <button type="button" id="closeRanking">닫기</button>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1398,8 +1446,12 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
     const photoCount = document.getElementById("photoCount");
 
     const photos = [];
+    let allPosts = [];
+    let rankedPostIds = [];
     let currentIndex = 0;
     const ADMIN = "8f0510c3-b516-4a5d-8d97-6feec0679bb3";
+    const rankingPreview = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    const previewRankingKey = "suz2blog-ranking-preview";
     const cloud = window.supabase?.createClient("https://qcxneerpgvkxgzgfffvc.supabase.co", "sb_publishable_4LSLymrg1b-yhjcOxxODLA_tRH0xQj1");
     let admin = false, busy = false, loadVersion = 0;
     const status = document.getElementById("cloudStatus");
@@ -1537,9 +1589,11 @@ photoInput.addEventListener("change", async function() {
             const {data,error}=await cloud.from("posts").select("*").order("created_at",{ascending:false});
             if(error) throw error;
             if(version!==loadVersion)return;
+            allPosts=data.filter(row=>Array.isArray(row.photos)&&row.photos.length);
             closePhoto(); photos.length=0; photoGrid.innerHTML="";
             for(const row of data) if(Array.isArray(row.photos)&&row.photos.length) addPhoto({...row,coverIndex:row.cover_index});
             filterPhotos(activeCategory); say("동기화 완료 · "+data.length+"개 게시물");
+            loadRankings();
         } catch(error) {if(version===loadVersion)fail(error);}
     }
 
@@ -1551,7 +1605,8 @@ const sources = files.map(function(file) {
     return typeof file === "string" ? file : URL.createObjectURL(file);
 });
 
-const src = sources[photo.coverIndex || 0];
+const coverIndex = Math.min(Math.max(photo.coverIndex || 0, 0), sources.length - 1);
+const src = sources[coverIndex];
 
         const item = document.createElement("div");
         item.className = "photo-item";
@@ -1561,6 +1616,33 @@ const src = sources[photo.coverIndex || 0];
         const img = document.createElement("img");
         img.src = src;
         img.loading = "lazy";
+        img.draggable = false;
+        const media = document.createElement("div");
+        media.className = "card-media";
+        media.appendChild(img);
+        let cardIndex = coverIndex;
+        let cardRequest = 0;
+        let suppressCardOpen = false;
+        let dots;
+        function warmCardImage(index) {
+            const image = new Image();
+            image.src = sources[index];
+        }
+        function showCardImage(direction) {
+            const nextIndex = (cardIndex + direction + sources.length) % sources.length;
+            const request = ++cardRequest;
+            const nextImage = new Image();
+            nextImage.src = sources[nextIndex];
+            const apply = () => {
+                if (request !== cardRequest) return;
+                img.src = sources[nextIndex];
+                cardIndex = nextIndex;
+                if (dots) [...dots.children].forEach((dot, index) => dot.classList.toggle("active", index === cardIndex));
+                warmCardImage((cardIndex + 1) % sources.length);
+            };
+            if (nextImage.complete && nextImage.naturalWidth) apply();
+            else nextImage.decode().then(apply).catch(() => {});
+        }
 
 photos.push({
     id: photo.id,
@@ -1570,14 +1652,49 @@ photos.push({
 });
 
         img.addEventListener("click", function() {
+            if (suppressCardOpen) { suppressCardOpen = false; return; }
+            warmPhotoNeighbors(sources, cardIndex);
+            sources.forEach(warmPhoto);
             currentIndex = photos.findIndex(
                 p => p.id === photo.id
             );
 
-currentPhotoIndex = 0;
+currentPhotoIndex = cardIndex;
 showPhoto();
 lightbox.style.display = "flex";
         });
+        media.addEventListener("pointerenter", event => {
+            if (event.pointerType !== "mouse") return;
+            warmPhotoNeighbors(sources, cardIndex);
+            sources.forEach(warmPhoto);
+        });
+
+        if (sources.length > 1) {
+            for (const [direction, label, symbol] of [[-1, "이전 사진", "‹"], [1, "다음 사진", "›"]]) {
+                const arrow = document.createElement("button");
+                arrow.type = "button";
+                arrow.className = "card-photo-arrow " + (direction < 0 ? "prev" : "next");
+                arrow.setAttribute("aria-label", label);
+                arrow.textContent = symbol;
+                arrow.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); showCardImage(direction); });
+                media.appendChild(arrow);
+            }
+            let touchStart;
+            img.addEventListener("touchstart", event => {
+                if (window.matchMedia("(max-width: 700px) and (pointer: coarse)").matches)
+                    touchStart = [event.touches[0].clientX, event.touches[0].clientY];
+            }, { passive: true });
+            img.addEventListener("touchend", event => {
+                if (!touchStart) return;
+                const dx = event.changedTouches[0].clientX - touchStart[0];
+                const dy = event.changedTouches[0].clientY - touchStart[1];
+                touchStart = null;
+                if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+                suppressCardOpen = true;
+                showCardImage(dx < 0 ? 1 : -1);
+                window.setTimeout(() => { suppressCardOpen = false; }, 500);
+            }, { passive: true });
+        }
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-photo";
@@ -1642,23 +1759,23 @@ if (photo.review) {
     }
 }
 
-item.appendChild(img);
+item.appendChild(media);
 if (sources.length > 1) {
     const countBadge = document.createElement("span");
 
     countBadge.className = "photo-badge";
     countBadge.textContent = "▣ " + sources.length;
 
-    item.appendChild(countBadge);
+    media.appendChild(countBadge);
 }
 if (sources.length > 1) {
-    const dots = document.createElement("div");
+    dots = document.createElement("div");
     dots.className = "photo-dots";
 
     for (let i = 0; i < sources.length; i++) {
         const dot = document.createElement("span");
 
-        if (i === (photo.coverIndex || 0)) {
+        if (i === coverIndex) {
             dot.className = "active";
         }
 
@@ -1699,17 +1816,36 @@ photoGrid.appendChild(item);
     }
 
 let currentPhotoIndex = 0;
+const warmPhotos = new Map();
+largePhoto.draggable = false;
+
+function warmPhoto(source) {
+    if (warmPhotos.has(source)) return;
+    const image = new Image();
+    image.src = source;
+    warmPhotos.set(source, image);
+    if (warmPhotos.size > 40) warmPhotos.delete(warmPhotos.keys().next().value);
+}
+
+function warmPhotoNeighbors(sources, index) {
+    if (sources.length < 2) return;
+    warmPhoto(sources[(index + 1) % sources.length]);
+    warmPhoto(sources[(index - 1 + sources.length) % sources.length]);
+}
 
 // 사진 확대
 function showPhoto() {
     const post = photos[currentIndex];
 
     if (!post) return;
-
-    largePhoto.src = post.sources[currentPhotoIndex];
-
-    photoCount.textContent =
-        (currentPhotoIndex + 1) + " / " + post.sources.length;
+    const source = post.sources[currentPhotoIndex];
+    photoCount.textContent = (currentPhotoIndex + 1) + " / " + post.sources.length;
+    largePhoto.src = source;
+    largePhoto.style.opacity = "1";
+    largePhoto.onerror = () => {
+        if (largePhoto.src === source) photoCount.textContent = "사진을 불러오지 못했습니다.";
+    };
+    warmPhotoNeighbors(post.sources, currentPhotoIndex);
 }
 
 // 확대 화면 닫기
@@ -1890,8 +2026,84 @@ const loginForm=document.getElementById("loginForm");
 const loginToggle=document.getElementById("loginToggle");
 const logoutButton=document.getElementById("logoutButton");
 const migrateButton=document.getElementById("migrateButton");
+const rankingNotice=document.getElementById("rankingNotice");
+const rankingList=document.getElementById("rankingList");
+const rankingEmpty=document.getElementById("rankingEmpty");
+const rankAdmin=document.getElementById("rankAdmin");
+const rankSlots=document.getElementById("rankSlots");
+const rankStatus=document.getElementById("rankStatus");
+const openRankingAdmin=document.getElementById("openRankingAdmin");
 const visitorStats=document.getElementById("visitorStats");
 let visitorStatsTimer;
+function renderRanking() {
+    rankingList.replaceChildren();
+    const rankedPosts=rankedPostIds.map((id,index)=>({post:allPosts.find(post=>post.id===id),position:index+1})).filter(entry=>entry.post);
+    rankingEmpty.hidden=rankedPosts.length>0;
+    rankingEmpty.textContent=rankedPosts.length ? "" : "등록된 랭킹이 없습니다.";
+    rankedPosts.forEach(({post,position})=>{
+        const item=document.createElement("li"),button=document.createElement("button");
+        button.type="button";button.className="ranking-item";
+        const place=document.createElement("span");place.className="ranking-position";place.textContent=`${position}위`;
+        const cover=document.createElement("img");cover.className="ranking-cover";cover.alt="";
+        cover.src=post.photos[post.cover_index||0]||post.photos[0];
+        const title=document.createElement("span");title.className="ranking-title";title.textContent=post.title||"일상 기록";
+        button.append(place,cover,title);
+        button.addEventListener("click",()=>{
+            const photoIndex=photos.findIndex(photo=>photo.id===post.id);
+            if(photoIndex<0)return;
+            rankingNotice.close();currentIndex=photoIndex;currentPhotoIndex=0;showPhoto();lightbox.style.display="flex";
+        });
+        item.appendChild(button);rankingList.appendChild(item);
+    });
+}
+function renderRankSlots() {
+    rankSlots.replaceChildren();
+    for(let i=0;i<10;i++){
+        const row=document.createElement("div"),label=document.createElement("label"),select=document.createElement("select");
+        row.className="rank-slot";select.id=`rankSlot${i+1}`;label.htmlFor=select.id;label.textContent=`${i+1}위`;
+        const empty=document.createElement("option");empty.value="";empty.textContent="게시물 선택";select.appendChild(empty);
+        allPosts.forEach(post=>{
+            const option=document.createElement("option");option.value=post.id;
+            option.textContent=post.title||"일상 기록";select.appendChild(option);
+        });
+        select.value=rankedPostIds[i]&&allPosts.some(post=>post.id===rankedPostIds[i])?rankedPostIds[i]:"";
+        row.append(label,select);rankSlots.appendChild(row);
+    }
+}
+async function loadRankings() {
+    if(rankingPreview){
+        try{rankedPostIds=JSON.parse(localStorage.getItem(previewRankingKey)||"[]");}
+        catch{rankedPostIds=[];}
+        renderRanking();renderRankSlots();
+        rankStatus.textContent="시안용 순위입니다. 이 브라우저에만 저장됩니다.";
+        return;
+    }
+    if(!cloud)return;
+    const {data,error}=await cloud.from("blog_ranking").select("post_ids").eq("id",1).maybeSingle();
+    if(error){rankingEmpty.hidden=false;rankingEmpty.textContent="랭킹을 불러오지 못했습니다.";if(admin)rankStatus.textContent="Supabase 랭킹 설정을 확인해 주세요.";console.error(error);return;}
+    rankedPostIds=Array.isArray(data?.post_ids)?data.post_ids:[];
+    renderRanking();if(admin)renderRankSlots();
+}
+openRankingAdmin.addEventListener("click",()=>{renderRankSlots();rankStatus.textContent=rankingPreview?"시안용 순위입니다. 이 브라우저에만 저장됩니다.":"";if(!rankingNotice.open)rankingNotice.showModal();});
+document.getElementById("saveRanking").addEventListener("click",async()=>{
+    if(!admin && !rankingPreview)return;
+    const selected=[...rankSlots.querySelectorAll("select")].map(select=>select.value);
+    const firstBlank=selected.indexOf("");
+    if(firstBlank>=0 && selected.slice(firstBlank).some(Boolean)){rankStatus.textContent="1위부터 빈칸 없이 선택해 주세요.";return;}
+    const ids=selected.filter(Boolean);
+    if(new Set(ids).size!==ids.length){rankStatus.textContent="같은 게시물을 두 번 선택할 수 없습니다.";return;}
+    const saveButton=document.getElementById("saveRanking");saveButton.disabled=true;rankStatus.textContent="저장 중...";
+    try{
+        if(rankingPreview)localStorage.setItem(previewRankingKey,JSON.stringify(ids));
+        else{
+            if(!cloud)throw new Error("Supabase 연결 실패");
+            const {error}=await cloud.from("blog_ranking").upsert({id:1,post_ids:ids,updated_at:new Date().toISOString()},{onConflict:"id"});
+            if(error)throw error;
+        }
+        rankedPostIds=ids;renderRanking();renderRankSlots();rankStatus.textContent=rankingPreview?"시안용 순위가 이 브라우저에 저장됐습니다.":"순위가 저장됐습니다.";
+    }catch(error){rankStatus.textContent="저장하지 못했습니다. Supabase 랭킹 설정을 확인해 주세요.";console.error(error);}
+    finally{saveButton.disabled=false;}
+});
 function koreaDay() {
     const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(part=>[part.type,part.value]));
     return `${parts.year}-${parts.month}-${parts.day}`;
@@ -1931,6 +2143,7 @@ function updateSession(session){
     admin=session?.user?.id===ADMIN;
     document.body.classList.toggle("admin",admin);
     loginToggle.hidden=!!session; logoutButton.hidden=!session; migrateButton.hidden=!admin;
+    openRankingAdmin.hidden=!admin && !rankingPreview;rankAdmin.hidden=!admin && !rankingPreview;
     visitorStats.hidden=!admin;
     clearInterval(visitorStatsTimer);
     if(admin){setTimeout(loadVisitorStats,0);visitorStatsTimer=setInterval(loadVisitorStats,60000);}
@@ -1949,7 +2162,6 @@ document.getElementById("refreshButton").onclick=()=>{if(!busy)loadPhotos();};
 window.addEventListener("focus",()=>{if(!busy && lightbox.style.display!=="flex" && !editDialog.open)loadPhotos();});
 if(cloud){cloud.auth.onAuthStateChange((_event,session)=>{updateSession(session);});loadPhotos();recordVisit();document.addEventListener("visibilitychange",()=>{if(!document.hidden)recordVisit();});}else{say("Supabase 연결 실패 · 인터넷 연결을 확인하세요.");}
 
-const rankingNotice = document.getElementById("rankingNotice");
 for (const building of document.querySelectorAll(".building-link")) {
     building.addEventListener("click", function(event) {
         event.preventDefault();
@@ -1957,7 +2169,7 @@ for (const building of document.querySelectorAll(".building-link")) {
         building.classList.add("is-activated");
         const go = () => {
             building.classList.remove("is-activated");
-            if (building.id === "rankingHotspot") rankingNotice.showModal();
+            if (building.id === "rankingHotspot") {loadRankings();if(!rankingNotice.open)rankingNotice.showModal();}
             else { window.scrollTo({ top: 0, behavior: "smooth" }); history.replaceState(null, "", "#top"); }
         };
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) go();
@@ -1972,7 +2184,7 @@ document.getElementById("closeRanking").addEventListener("click", function() {
 const ambientParticles = document.createElement("div");
 ambientParticles.id = "ambientParticles";
 
-document.body.appendChild(ambientParticles);
+document.querySelector(".night-scene").appendChild(ambientParticles);
 
 const particleColors = [
     "#FFFFFF",
@@ -2023,6 +2235,29 @@ particle.style.height = size + "px";
 
     ambientParticles.appendChild(particle);
 }
+
+const gallery = document.querySelector(".gallery");
+const galleryStars = document.createElement("div");
+galleryStars.className = "gallery-stars";
+gallery.insertBefore(galleryStars, gallery.firstChild);
+for (let i = 0; i < 44; i++) {
+    const star = document.createElement("span");
+    const size = 1 + Math.random() * 1.6;
+    star.className = "ambient-particle";
+    star.style.width = star.style.height = size + "px";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.setProperty("--particle-color", particleColors[i % particleColors.length]);
+    star.style.animationDelay = -(Math.random() * 6) + "s";
+    galleryStars.appendChild(star);
+}
+function sizeGalleryStars() {
+    const searchBottom = document.getElementById("locationSearch").getBoundingClientRect().bottom;
+    galleryStars.style.height = Math.max(0, searchBottom - gallery.getBoundingClientRect().top) + "px";
+}
+new ResizeObserver(sizeGalleryStars).observe(gallery);
+window.addEventListener("resize", sizeGalleryStars);
+sizeGalleryStars();
 
 // 마우스를 따라 움직이는 광원
 document.addEventListener("pointermove", function(event) {
