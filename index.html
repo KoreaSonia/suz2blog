@@ -1078,6 +1078,13 @@ body.dark #touchGlow.glowing {
 #cloudPanel button, #cloudPanel input { font:inherit; padding:10px 14px; border:1px solid #B6A5FF60; border-radius:12px; }
 #cloudPanel button { background:#D5D5FA; color:#171719; cursor:pointer; }
 #cloudStatus { font-size:13px; overflow-wrap:anywhere; }
+#visitorStats { margin:18px 0 26px; padding:18px 20px; border:1px solid #5c9ffe55; border-radius:16px; background:#171e2b; color:#fff; text-align:left; }
+#visitorStats h3 { margin:0 0 10px; font-size:17px; font-weight:600; }
+#visitorToday { margin:0 0 10px; font-size:15px; }
+#visitorToday strong { color:#fff; font-size:26px; font-weight:700; }
+#visitorDays { list-style:none; margin:0; padding:0; }
+#visitorDays li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid #ffffff18; font-size:13px; color:#c5d8ee; }
+#visitorStatsStatus { margin:8px 0 0; font-size:12px; color:#aabbd0; }
 body:not(.admin) .upload-panel, body:not(.admin) #aiStatus, body:not(.admin) .edit-photo, body:not(.admin) .delete-photo { display:none !important; }
 #loginToggle {
     background: transparent !important;
@@ -1289,6 +1296,12 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
 <button id="refreshButton">새로고침</button>
 <span id="cloudStatus" role="status">연결 중...</span>
 </div>
+<section id="visitorStats" aria-label="관리자 방문 통계" hidden>
+    <h3>방문자</h3>
+    <p id="visitorToday">오늘 <strong>—</strong>명</p>
+    <ul id="visitorDays"></ul>
+    <p id="visitorStatsStatus" role="status">통계를 불러오는 중...</p>
+</section>
 <p id="aiStatus">✦ AI 사진 자동 분류</p>
 <div class="upload-panel">
 
@@ -1877,10 +1890,50 @@ const loginForm=document.getElementById("loginForm");
 const loginToggle=document.getElementById("loginToggle");
 const logoutButton=document.getElementById("logoutButton");
 const migrateButton=document.getElementById("migrateButton");
+const visitorStats=document.getElementById("visitorStats");
+let visitorStatsTimer;
+function koreaDay() {
+    const parts=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(part=>[part.type,part.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+}
+async function recordVisit() {
+    // A browser is counted once per Korean calendar day. Local previews are excluded.
+    if(!cloud || location.hostname!=="koreasonia.github.io")return;
+    const {data:{session},error:authError}=await cloud.auth.getSession();
+    if(authError || session?.user?.id===ADMIN)return;
+    const day=koreaDay(), key=`suz2-visitor-${day}`, done=`${key}-recorded`;
+    try {
+        if(localStorage.getItem(done))return;
+        let visitorKey=localStorage.getItem(key);
+        if(!visitorKey){visitorKey=crypto.randomUUID();localStorage.setItem(key,visitorKey);}
+        const {error}=await cloud.from("daily_visitors").insert({day,visitor_key:visitorKey});
+        if(!error || error.code==="23505")localStorage.setItem(done,"1");
+        else console.warn("방문 통계 기록 실패:",error.message);
+    }catch(error){console.warn("방문 통계 기록 실패:",error);}
+}
+async function loadVisitorStats() {
+    if(!admin || !cloud)return;
+    const message=document.getElementById("visitorStatsStatus");
+    message.textContent="통계를 불러오는 중...";
+    const {data,error}=await cloud.rpc("daily_visit_counts");
+    if(error){message.textContent="통계를 불러오지 못했습니다. 방문 통계 데이터베이스 설정을 확인해 주세요.";console.error(error);return;}
+    const days=data||[];
+    document.querySelector("#visitorToday strong").textContent=Number(days[0]?.visitors||0).toLocaleString("ko-KR");
+    const list=document.getElementById("visitorDays");
+    list.replaceChildren(...days.map(row=>{
+        const item=document.createElement("li"),date=document.createElement("span"),count=document.createElement("span");
+        date.textContent=row.day;count.textContent=`${Number(row.visitors).toLocaleString("ko-KR")}명`;
+        item.append(date,count);return item;
+    }));
+    message.textContent="한국 시간 기준 · 같은 브라우저는 하루에 한 번 집계";
+}
 function updateSession(session){
     admin=session?.user?.id===ADMIN;
     document.body.classList.toggle("admin",admin);
     loginToggle.hidden=!!session; logoutButton.hidden=!session; migrateButton.hidden=!admin;
+    visitorStats.hidden=!admin;
+    clearInterval(visitorStatsTimer);
+    if(admin){setTimeout(loadVisitorStats,0);visitorStatsTimer=setInterval(loadVisitorStats,60000);}
     if(session)loginForm.hidden=true;
     setBusy(busy);
 }
@@ -1894,7 +1947,7 @@ migrateButton.onclick=async()=>{
 };
 document.getElementById("refreshButton").onclick=()=>{if(!busy)loadPhotos();};
 window.addEventListener("focus",()=>{if(!busy && lightbox.style.display!=="flex" && !editDialog.open)loadPhotos();});
-if(cloud){cloud.auth.onAuthStateChange((_event,session)=>{updateSession(session);});loadPhotos();}else{say("Supabase 연결 실패 · 인터넷 연결을 확인하세요.");}
+if(cloud){cloud.auth.onAuthStateChange((_event,session)=>{updateSession(session);});loadPhotos();recordVisit();document.addEventListener("visibilitychange",()=>{if(!document.hidden)recordVisit();});}else{say("Supabase 연결 실패 · 인터넷 연결을 확인하세요.");}
 
 const rankingNotice = document.getElementById("rankingNotice");
 for (const building of document.querySelectorAll(".building-link")) {
