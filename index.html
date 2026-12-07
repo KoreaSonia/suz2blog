@@ -100,8 +100,12 @@ nav a:hover {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.85);
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 68px 72px 22px;
+    gap: 14px;
     z-index: 1000;
     backdrop-filter: blur(10px);
     cursor: pointer;
@@ -117,9 +121,17 @@ nav a:hover {
     -webkit-touch-callout: none;
 }
 
+#photoStage {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+}
 #largePhoto {
-    max-width: 90%;
-    max-height: 90vh;
+    max-width: 100%;
+    max-height: 100%;
     border-radius: 16px;
     object-fit: contain;
     user-select: none;
@@ -175,8 +187,28 @@ nav a:hover {
     font-size: 14px;
 }
 
-#largePhoto {
-    max-width: 75%;
+#photoDetails {
+    flex: 0 0 auto;
+    width: min(860px, 100%);
+    max-height: min(24dvh, 210px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 14px 18px;
+    border: 1px solid #ffffff24;
+    border-radius: 14px;
+    background: #17202dcc;
+    color: #f5f7fc;
+    text-align: left;
+    cursor: auto;
+}
+#photoDetails[hidden] { display: none; }
+#photoDetails h3 { margin: 0 0 8px; font-size: 17px; }
+#photoContentText { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+@media (max-width: 700px) {
+    #lightbox { padding: 64px 14px 18px; gap: 10px; }
+    #photoDetails { max-height: 28dvh; padding: 12px 14px; }
+    #prevPhoto { left: 8px; }
+    #nextPhoto { right: 8px; }
 }
 .gallery-header {
     display: flex;
@@ -347,6 +379,7 @@ nav a:hover {
 }
 
 .upload-panel input,
+.upload-panel textarea,
 .upload-panel select {
     padding: 12px 16px;
     border: 1px solid #E5E5EA;
@@ -355,6 +388,8 @@ nav a:hover {
     font-family: inherit;
     font-size: 14px;
 }
+.upload-panel textarea { width: 100%; min-height: 92px; box-sizing: border-box; resize: vertical; }
+#photoHashtags { flex: 1 1 100%; }
 
 .upload-panel input:focus,
 .upload-panel select:focus {
@@ -422,6 +457,7 @@ nav a:hover {
 }
 .photo-info {
     padding: 12px 4px;
+    cursor: pointer;
 }
 
 .photo-info h3 {
@@ -533,6 +569,7 @@ nav a:hover {
 }
 
 #editDialog input,
+#editDialog textarea,
 #editDialog select {
     width: 100%;
     box-sizing: border-box;
@@ -542,6 +579,7 @@ nav a:hover {
     font-family: inherit;
     font-size: 14px;
 }
+#editDialog textarea { min-height: 110px; resize: vertical; }
 
 .edit-actions {
     display: flex;
@@ -1296,6 +1334,12 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
                 </g>
             </a>
             <g class="bridge"><path d="M0 478 Q800 463 1600 478v22H0Z" fill="url(#bridge-face)"/><path d="M0 478 Q800 463 1600 478" fill="none" stroke="#547793" stroke-width="3" opacity=".58"/><path d="M130 499v70h26v-70m285-4v77h27v-77m300-3v75h28v-75m311 0v78h27v-78m313 4v72h26v-72" fill="#18354d" opacity=".85"/><path d="M0 519 Q800 505 1600 519" fill="none" stroke="#1e3e57" stroke-width="6" opacity=".75"/></g>
+            <g id="riverTrain" aria-hidden="true" opacity="0" fill="url(#building-blue)" stroke="#547793" stroke-width=".7">
+                <rect x="0" y="463" width="28" height="13" rx="2"/><rect x="30" y="463" width="28" height="13" rx="2"/><rect x="60" y="463" width="28" height="13" rx="2"/><rect x="90" y="463" width="28" height="13" rx="2"/>
+                <rect x="120" y="463" width="28" height="13" rx="2"/><rect x="150" y="463" width="28" height="13" rx="2"/><rect x="180" y="463" width="28" height="13" rx="2"/><rect x="210" y="463" width="28" height="13" rx="2"/>
+                <path d="M3 467h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22m8 0h22" fill="none" stroke="#8cb8d1" stroke-width="3" opacity=".48"/>
+                <path d="M2 474h234" fill="none" stroke="#315d7c" stroke-width="1.5"/>
+            </g>
             <g fill="none" stroke="#648dab" stroke-linecap="round" opacity=".14"><path d="M39 556q140 7 280 1m159 16q168-8 306 0m258-14q175 5 326-2M220 608q180-6 338 2m370 12q220-4 387 1" stroke-width="2"/><path d="M322 535q95 2 190 0m628 12q80 1 146-1" stroke-width="4"/></g>
         </svg>
         <span class="shooting-star" aria-hidden="true"></span>
@@ -1356,6 +1400,9 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
 
 <input type="url" id="reviewUrl" placeholder="네이버 리뷰 링크">
 
+<textarea id="photoContent" placeholder="게시물 내용" aria-label="게시물 내용" rows="4"></textarea>
+<input type="text" id="photoHashtags" placeholder="해시태그 (예: #한강 #야경)" aria-label="검색용 해시태그">
+
     <input type="file" id="photoInput"
            accept="image/*" multiple>
            <div id="uploadOrder" class="order-panel" hidden></div>
@@ -1363,7 +1410,7 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
 
 </div>
 <input type="search" id="locationSearch"
-       placeholder="지역 검색 (잠실, 대치, 동작...)"
+       placeholder="장소·지역·해시태그 검색"
        oninput="filterPhotos(activeCategory)">
 <div class="category-filter">
     <button onclick="filterPhotos('all')">전체</button>
@@ -1386,8 +1433,12 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
     <span id="photoCount"></span>
 
     <button id="prevPhoto">❮</button>
-    <img id="largePhoto">
+    <div id="photoStage"><img id="largePhoto" alt=""></div>
     <button id="nextPhoto">❯</button>
+    <div id="photoDetails" hidden>
+        <h3 id="photoDetailsTitle"></h3>
+        <p id="photoContentText"></p>
+    </div>
 </div>
 <dialog id="editDialog">
 
@@ -1421,6 +1472,11 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
         <option value="9">9위</option><option value="10">10위</option>
     </select>
     <p id="editRankStatus" role="status"></p>
+
+    <label for="editContent">내용</label>
+    <textarea id="editContent" rows="5"></textarea>
+    <label for="editHashtags">검색용 해시태그</label>
+    <input type="text" id="editHashtags" placeholder="#한강 #야경">
 
     <div id="editOrder" class="order-panel" hidden></div>
 <div class="edit-actions">
@@ -1461,6 +1517,10 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
     function fail(error) { console.error(error); say("오류: " + (error.message || error)); }
     function requireAdmin() { if (!admin || !cloud) throw new Error("관리자 로그인이 필요합니다."); }
     function setBusy(value) { busy=value; document.getElementById("migrateButton").disabled=value; document.getElementById("logoutButton").disabled=value; photoInput.disabled=value; uploadButton.disabled=value || !admin || analyzing || !selectedFiles.length; }
+    function parseHashtags(value) {
+        const items = Array.isArray(value) ? value : String(value || "").split(/[\s,]+/);
+        return [...new Set(items.map(tag => String(tag).normalize("NFKC").replace(/^#+/, "").trim().toLowerCase()).filter(Boolean))].slice(0, 20);
+    }
     async function uploadPost(post, id=crypto.randomUUID()) {
         requireAdmin();
         const {data: existing,error: lookupError}=await cloud.from("posts").select("id").eq("id",id).maybeSingle();
@@ -1477,7 +1537,7 @@ body.dark h1.webtoon-title .molang { font-weight: inherit; }
             if(error) throw error;
             urls.push(cloud.storage.from("blog-photos").getPublicUrl(path).data.publicUrl);
         }
-        const {error}=await cloud.from("posts").insert({id,user_id:ADMIN,title:post.title||"",category:post.category||"etc",location:post.location||"",review:post.review||"",content:post.content||"",photos:urls,cover_index:post.coverIndex||0,created_at:new Date(post.date||Date.now()).toISOString()});
+        const {error}=await cloud.from("posts").insert({id,user_id:ADMIN,title:post.title||"",category:post.category||"etc",location:post.location||"",review:post.review||"",content:post.content||"",hashtags:parseHashtags(post.hashtags),photos:urls,cover_index:post.coverIndex||0,created_at:new Date(post.date||Date.now()).toISOString()});
         if(error) throw error;
     }
     function readLocalPosts() {
@@ -1579,8 +1639,10 @@ photoInput.addEventListener("change", async function() {
         if(busy || !admin || analyzing || !selectedFiles.length) return;
         setBusy(true); say("사진 업로드 중...");
         try {
-            await uploadPost({photos:[...selectedFiles],date:new Date(),category:document.getElementById("photoCategory").value,title:document.getElementById("photoTitle").value,location:document.getElementById("photoLocation").value.trim(),review:document.getElementById("reviewUrl").value}, globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==="x"?r:(r&3)|8).toString(16);}));
+            await uploadPost({photos:[...selectedFiles],date:new Date(),category:document.getElementById("photoCategory").value,title:document.getElementById("photoTitle").value,location:document.getElementById("photoLocation").value.trim(),review:document.getElementById("reviewUrl").value,content:document.getElementById("photoContent").value,hashtags:document.getElementById("photoHashtags").value}, globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==="x"?r:(r&3)|8).toString(16);}));
             photoInput.value=""; selectedFiles=[]; renderOrder("uploadOrder",selectedFiles); aiStatus.textContent="✦ AI 사진 자동 분류";
+            document.getElementById("photoContent").value="";
+            document.getElementById("photoHashtags").value="";
             await loadPhotos();
         } catch(error) { fail(error); } finally { setBusy(false); }
     });
@@ -1614,6 +1676,7 @@ const src = sources[coverIndex];
         item.className = "photo-item";
         item.dataset.category = photo.category || "etc";
         item.dataset.location = photo.location || "";
+        item.dataset.search = [photo.title || "", photo.location || "", ...parseHashtags(photo.hashtags)].join(" ").normalize("NFKC").replace(/[\s#]/g, "").toLowerCase();
 
         const img = document.createElement("img");
         img.src = src;
@@ -1650,10 +1713,13 @@ photos.push({
     id: photo.id,
     src: src,
     sources: sources,
+    title: photo.title || "일상 기록",
+    content: photo.content || "",
     category: photo.category || "etc"
 });
 
-        img.addEventListener("click", function() {
+        item.addEventListener("click", function(event) {
+            if (event.target.closest("button, a")) return;
             if (suppressCardOpen) { suppressCardOpen = false; return; }
             warmPhotoNeighbors(sources, cardIndex);
             sources.forEach(warmPhoto);
@@ -1835,6 +1901,11 @@ function showPhoto() {
     if (!post) return;
     const source = post.sources[currentPhotoIndex];
     photoCount.textContent = (currentPhotoIndex + 1) + " / " + post.sources.length;
+    const content = post.content.trim();
+    document.getElementById("photoDetails").hidden = !content;
+    document.getElementById("photoDetailsTitle").textContent = post.title;
+    document.getElementById("photoContentText").textContent = content;
+    largePhoto.alt = post.title;
     largePhoto.src = source;
     largePhoto.style.opacity = "1";
     largePhoto.onerror = () => {
@@ -1947,7 +2018,7 @@ function filterPhotos(category) {
 
     const keyword = document
         .getElementById("locationSearch")
-        .value.replace(/\s/g, "").toLowerCase();
+        .value.normalize("NFKC").replace(/[\s#]/g, "").toLowerCase();
 
     const items = document.querySelectorAll(".photo-item");
 
@@ -1956,14 +2027,10 @@ function filterPhotos(category) {
             category === "all" ||
             item.dataset.category === category;
 
-        const matchLocation =
-            (item.dataset.location || "")
-                .replace(/\s/g, "")
-                .toLowerCase()
-                .includes(keyword);
+        const matchSearch = (item.dataset.search || "").includes(keyword);
 
         item.style.display =
-            matchCategory && matchLocation ? "" : "none";
+            matchCategory && matchSearch ? "" : "none";
     }
 
     const buttons = document.querySelectorAll(".category-filter button");
@@ -1999,6 +2066,8 @@ async function openEdit(photo) {
 
     document.getElementById("editReview").value =
         photo.review || "";
+    document.getElementById("editContent").value = photo.content || "";
+    document.getElementById("editHashtags").value = parseHashtags(photo.hashtags).map(tag => "#" + tag).join(" ");
     const editRank = document.getElementById("editRank");
     const editRankStatus = document.getElementById("editRankStatus");
     editRank.disabled = true;
@@ -2023,7 +2092,7 @@ document.getElementById("saveEdit").addEventListener("click", async function() {
     try {
         const rank = Number(document.getElementById("editRank").value);
         const rankChanged = !document.getElementById("editRank").disabled && rank !== rankedPostIds.indexOf(editingPhoto.id) + 1;
-        const {error}=await cloud.from("posts").update({photos:[...editFiles],cover_index:0,category:document.getElementById("editCategory").value,title:document.getElementById("editTitle").value,location:document.getElementById("editLocation").value.trim(),review:document.getElementById("editReview").value.trim()}).eq("id",editingPhoto.id);
+        const {error}=await cloud.from("posts").update({photos:[...editFiles],cover_index:0,category:document.getElementById("editCategory").value,title:document.getElementById("editTitle").value,location:document.getElementById("editLocation").value.trim(),review:document.getElementById("editReview").value.trim(),content:document.getElementById("editContent").value,hashtags:parseHashtags(document.getElementById("editHashtags").value)}).eq("id",editingPhoto.id);
         if(error)throw error;
         postSaved = true;
         if (rankChanged) await savePostRank(editingPhoto.id, rank);
@@ -2368,6 +2437,59 @@ const galleryObserver = new MutationObserver(observeMoments);
 galleryObserver.observe(document.getElementById("photoGrid"), {
     childList: true
 });
+
+// 지하철은 고정 주기가 아닌 확률 간격으로 드물게 다리를 건넙니다.
+(() => {
+    const train = document.getElementById("riverTrain");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    let frame = 0;
+
+    function stopTrain() {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+        train.style.opacity = "0";
+    }
+
+    function scheduleTrain() {
+        if (document.hidden || reducedMotion.matches) return;
+        // 최소 25초 뒤부터 발생 가능, 평균 간격은 약 3분.
+        const delay = 25000 - Math.log(1 - Math.random()) * 155000;
+        timer = window.setTimeout(runTrain, delay);
+    }
+
+    function runTrain() {
+        if (document.hidden || reducedMotion.matches) return;
+        const fromLeft = Math.random() < 0.5;
+        const started = performance.now();
+        const duration = 26000;
+        train.style.opacity = ".78";
+
+        function move(now) {
+            const progress = Math.min(1, (now - started) / duration);
+            const x = fromLeft ? -260 + 1890 * progress : 1630 - 1890 * progress;
+            const bridgePosition = Math.max(0, Math.min(1, (x + 119) / 1600));
+            const y = -30 * bridgePosition * (1 - bridgePosition);
+            train.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+            if (progress < 1) frame = requestAnimationFrame(move);
+            else {
+                train.style.opacity = "0";
+                scheduleTrain();
+            }
+        }
+        frame = requestAnimationFrame(move);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        stopTrain();
+        if (!document.hidden) scheduleTrain();
+    });
+    reducedMotion.addEventListener("change", () => {
+        stopTrain();
+        scheduleTrain();
+    });
+    scheduleTrain();
+})();
 </script>
 
 </body>
