@@ -107,6 +107,14 @@ nav a:hover {
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+#lightbox * {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
 }
 
 #largePhoto {
@@ -300,11 +308,7 @@ nav a:hover {
 }
 .card-media { position: relative; }
 .card-media img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
-.card-photo-arrow { display: none; }
 @media (max-width: 700px) and (pointer: coarse) {
-    .card-photo-arrow { display: grid; place-items: center; position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 34px; height: 42px; padding: 0; border: 1px solid #ffffff77; border-radius: 10px; background: #111923bb; color: white; font-size: 25px; line-height: 1; cursor: pointer; touch-action: manipulation; }
-    .card-photo-arrow.prev { left: 6px; }
-    .card-photo-arrow.next { right: 6px; }
     .card-media img { touch-action: pan-y; }
 }
 
@@ -1670,15 +1674,6 @@ lightbox.style.display = "flex";
         });
 
         if (sources.length > 1) {
-            for (const [direction, label, symbol] of [[-1, "이전 사진", "‹"], [1, "다음 사진", "›"]]) {
-                const arrow = document.createElement("button");
-                arrow.type = "button";
-                arrow.className = "card-photo-arrow " + (direction < 0 ? "prev" : "next");
-                arrow.setAttribute("aria-label", label);
-                arrow.textContent = symbol;
-                arrow.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); showCardImage(direction); });
-                media.appendChild(arrow);
-            }
             let touchStart;
             img.addEventListener("touchstart", event => {
                 if (window.matchMedia("(max-width: 700px) and (pointer: coarse)").matches)
@@ -1818,6 +1813,8 @@ photoGrid.appendChild(item);
 let currentPhotoIndex = 0;
 const warmPhotos = new Map();
 largePhoto.draggable = false;
+lightbox.addEventListener("selectstart", event => event.preventDefault());
+lightbox.addEventListener("dragstart", event => event.preventDefault());
 
 function warmPhoto(source) {
     if (warmPhotos.has(source)) return;
